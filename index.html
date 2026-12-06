@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#111a24">
+  <title>蛛网叠影 · 观察力训练</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111a24;
+      --panel: rgba(25, 38, 49, .88);
+      --panel-soft: rgba(31, 47, 59, .76);
+      --line: rgba(206, 225, 228, .12);
+      --text: #edf4ef;
+      --muted: #9fb0b4;
+      --mint: #a4e5cf;
+      --mint-dark: #193b38;
+      --gold: #f0c77b;
+      --red: #ff9a8d;
+      font-family: "Segoe UI", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 82% 4%, rgba(86, 132, 123, .16), transparent 33rem),
+        radial-gradient(ellipse at 8% 38%, rgba(110, 125, 97, .09), transparent 32rem),
+        var(--bg);
+    }
+
+    button, select { font: inherit; }
+    button { color: inherit; }
+
+    .shell { width: min(1120px, calc(100% - 36px)); margin: 0 auto; padding: 38px 0 54px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 38px; }
+    .brand { display: flex; gap: 12px; align-items: center; }
+    .brand-mark {
+      display: grid; place-items: center; width: 42px; height: 42px;
+      border: 1px solid rgba(164, 229, 207, .35); border-radius: 14px;
+      color: var(--mint); background: rgba(164, 229, 207, .08); font-size: 22px;
+    }
+    .brand-name { font-size: 14px; font-weight: 700; letter-spacing: .12em; }
+    .brand-caption { margin-top: 3px; color: var(--muted); font-size: 11px; letter-spacing: .08em; }
+    .eyebrow { color: var(--mint); font-size: 11px; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(32px, 5vw, 52px); font-weight: 650; letter-spacing: .07em; }
+    .intro { max-width: 640px; margin: 13px 0 0; color: var(--muted); font-size: 14px; line-height: 1.8; }
+    .intro strong { color: #dce8df; font-weight: 500; }
+    .intro-block { margin-bottom: 30px; }
+
+    .setup {
+      display: flex; flex-wrap: wrap; align-items: end; gap: 18px;
+      padding: 18px 20px; margin-bottom: 30px; border: 1px solid var(--line);
+      border-radius: 18px; background: rgba(25, 38, 49, .65);
+    }
+    .field { display: grid; gap: 8px; }
+    .field label { color: var(--muted); font-size: 12px; }
+    .field-label { color: var(--muted); font-size: 12px; }
+    .mode-options { display: flex; gap: 8px; }
+    .mode-option {
+      display: flex; align-items: center; gap: 8px; min-height: 41px; padding: 7px 10px;
+      border: 1px solid var(--line); border-radius: 10px; background: #1b2a34; cursor: pointer;
+    }
+    .mode-option:has(input:checked) { border-color: rgba(164, 229, 207, .58); background: rgba(164, 229, 207, .08); }
+    .mode-option input { margin: 0; accent-color: var(--mint); }
+    .mode-option span { display: grid; gap: 2px; }
+    .mode-option strong { color: var(--text); font-size: 12px; font-weight: 600; }
+    .mode-option small { color: var(--muted); font-size: 10px; }
+    select {
+      min-width: 170px; padding: 10px 36px 10px 12px; color: var(--text);
+      border: 1px solid var(--line); border-radius: 10px; outline: none;
+      background: #1b2a34;
+    }
+    select:focus-visible, button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    .setup-note { flex: 1; align-self: center; min-width: 180px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .primary, .secondary, .quiet-button {
+      border: 0; border-radius: 10px; cursor: pointer; transition: .18s ease;
+    }
+    .primary { padding: 11px 20px; color: #10251f; background: var(--mint); font-weight: 700; }
+    .primary:hover { background: #c2f0df; transform: translateY(-1px); }
+    .secondary { padding: 10px 15px; color: var(--text); border: 1px solid var(--line); background: var(--panel-soft); }
+    .secondary:hover, .quiet-button:hover { border-color: rgba(164, 229, 207, .45); background: rgba(164, 229, 207, .1); }
+    .quiet-button { padding: 8px 11px; color: var(--mint); border: 1px solid rgba(164, 229, 207, .23); background: rgba(164, 229, 207, .05); font-size: 12px; }
+    button:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+
+    .game { display: none; }
+    .game.active { display: block; animation: appear .3s ease both; }
+    @keyframes appear { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .stats { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+    .stat {
+      display: flex; align-items: center; gap: 9px; padding: 9px 13px;
+      border: 1px solid var(--line); border-radius: 11px; background: rgba(25, 38, 49, .7);
+      color: var(--muted); font-size: 12px;
+    }
+    .stat strong { color: var(--text); font-size: 14px; font-variant-numeric: tabular-nums; }
+    .workspace { width: min(900px, 100%); margin: 0 auto; }
+    .panel {
+      min-width: 0; border: 1px solid var(--line); border-radius: 18px;
+      background: var(--panel); overflow: hidden;
+    }
+    .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 17px 19px 13px; }
+    .panel-title { font-size: 14px; font-weight: 650; }
+    .panel-subtitle { margin-top: 4px; color: var(--muted); font-size: 11px; }
+    .target-area { padding: 0 18px 18px; }
+    .targets-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .target-card { min-width: 0; padding: 8px; border: 1px solid rgba(206, 225, 228, .1); border-radius: 12px; background: rgba(12, 20, 27, .32); }
+    .target-card-title { margin: 0 0 5px 2px; color: var(--muted); font-size: 10px; letter-spacing: .04em; }
+    .target-card .canvas-wrap { min-height: 175px; border-radius: 9px; }
+    .target-canvas { width: min(100%, 240px); height: auto; }
+    .canvas-wrap {
+      display: grid; place-items: center; min-height: 250px; overflow: hidden;
+      border: 1px solid rgba(206, 225, 228, .1); border-radius: 13px;
+      background:
+        radial-gradient(ellipse at center, rgba(174, 193, 172, .075), transparent 67%),
+        #141f28;
+    }
+    canvas { display: block; max-width: 100%; }
+    .target-hint { display: flex; gap: 8px; align-items: center; margin: 12px 3px 0; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .hint-dot { width: 6px; height: 6px; flex: 0 0 6px; border-radius: 50%; background: var(--gold); }
+    .visual-option { min-height: 250px; }
+    #optionCanvas { display: none; width: min(100%, 660px); height: auto; }
+    .option-controls { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 12px; }
+    .option-controls .muted { color: var(--muted); font-size: 11px; }
+    .choice-heading { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin: 30px 0 13px; }
+    .choice-heading h2 { margin: 0; font-size: 17px; font-weight: 650; }
+    .choice-heading p { margin: 0; color: var(--muted); font-size: 12px; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 9px; }
+    .choice {
+      min-height: 55px; border: 1px solid var(--line); border-radius: 12px;
+      color: #bac8c5; background: rgba(25, 38, 49, .77); cursor: pointer;
+      transition: border-color .16s ease, color .16s ease, background .16s ease, transform .16s ease;
+    }
+    .choice:hover { transform: translateY(-2px); border-color: rgba(164, 229, 207, .43); color: var(--text); }
+    .choice.open { border-color: var(--mint); color: var(--mint); background: rgba(164, 229, 207, .1); }
+    .choice.paired:not(.open) { border-color: rgba(164, 229, 207, .5); color: var(--text); }
+    .choice.correct { border-color: var(--mint); color: var(--mint); background: rgba(164, 229, 207, .12); }
+    .choice-number { display: block; font-size: 15px; font-weight: 650; }
+    .choice-caption { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; }
+    .choice.paired .choice-caption { color: var(--mint); }
+    .pairing-panel { margin-top: 24px; padding: 17px 19px; }
+    .pairing-title { font-size: 14px; font-weight: 650; }
+    .pairing-note { margin: 5px 0 14px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .pairing-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .pair-row { min-width: 0; display: grid; gap: 8px; padding: 11px; border: 1px solid var(--line); border-radius: 11px; background: rgba(12, 20, 27, .28); }
+    .pair-row label { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: #dce8df; font-size: 12px; }
+    .pair-row label small { color: var(--muted); font-size: 10px; }
+    .pair-row.correct { border-color: rgba(164, 229, 207, .55); background: rgba(164, 229, 207, .06); }
+    .pair-row.incorrect { border-color: rgba(255, 154, 141, .55); background: rgba(255, 154, 141, .05); }
+    .pair-select { width: 100%; min-width: 0; padding: 9px 28px 9px 10px; color: var(--text); border: 1px solid var(--line); border-radius: 9px; background: #1b2a34; }
+    .pair-select:disabled { opacity: .75; }
+    .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 18px; }
+    .action-note { color: var(--muted); font-size: 11px; }
+    .result {
+      display: none; margin-top: 17px; padding: 15px 17px; border: 1px solid var(--line);
+      border-radius: 13px; background: rgba(25, 38, 49, .8); font-size: 13px; line-height: 1.75;
+    }
+    .result.show { display: block; animation: appear .25s ease both; }
+    .result.success { border-color: rgba(164, 229, 207, .35); }
+    .result.failure { border-color: rgba(255, 154, 141, .35); }
+    .result strong { color: var(--mint); }
+    .result.failure strong { color: var(--red); }
+    .end-actions { margin-top: 12px; }
+    .footer { margin-top: 34px; color: #718589; font-size: 11px; text-align: center; letter-spacing: .04em; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 24px, 560px); padding-top: 25px; }
+      .topbar { margin-bottom: 28px; }
+      .target-area { padding: 0 10px 14px; }
+      .targets-grid { gap: 6px; }
+      .target-card { padding: 6px; }
+      .target-card .canvas-wrap { min-height: 120px; }
+      .target-canvas { width: min(100%, 160px); }
+      .pairing-panel { padding: 15px 13px; }
+      .pairing-grid { grid-template-columns: 1fr; }
+      .pair-row { grid-template-columns: minmax(100px, .7fr) minmax(0, 1fr); align-items: center; }
+      .setup { align-items: stretch; }
+      .field { flex: 1 1 140px; }
+      .setup-note { flex-basis: 100%; }
+      .setup .primary { width: 100%; }
+      .choice-heading { align-items: start; flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">⌘</div>
+        <div><div class="brand-name">蛛网叠影</div><div class="brand-caption">WEB OF MEMORY</div></div>
+      </div>
+      <div class="eyebrow">观察 · 记忆 · 专注</div>
+    </header>
+
+    <section class="intro-block" aria-labelledby="pageTitle">
+      <div class="eyebrow" style="margin-bottom: 10px;">训练你的观察力</div>
+      <h1 id="pageTitle">蛛网叠影</h1>
+      <p class="intro">先记住三张不同的蛛网，再从层层交叠的蛛网中找出它们。<strong>每次只能查看目标或一个选项</strong>，最后把目标编号与对应选项配对。</p>
+    </section>
+
+    <section class="setup" aria-label="游戏设置">
+      <div class="field mode-field">
+        <span class="field-label">游戏版本</span>
+        <div class="mode-options" role="radiogroup" aria-label="选择游戏版本">
+          <label class="mode-option"><input type="radio" name="gameMode" value="basic" checked><span><strong>基础版</strong><small>静态蛛网</small></span></label>
+          <label class="mode-option"><input type="radio" name="gameMode" value="advanced"><span><strong>进阶版</strong><small>蜘蛛动态爬行</small></span></label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="difficulty">选项数量</label>
+        <select id="difficulty">
+          <option value="10">入门 · 10 个选项</option>
+          <option value="15">轻松 · 15 个选项</option>
+          <option value="20" selected>标准 · 20 个选项</option>
+          <option value="30">进阶 · 30 个选项</option>
+          <option value="50">挑战 · 50 个选项</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="layers">每个选项的蛛网数量</label>
+        <select id="layers">
+          <option value="2">2 张</option><option value="3">3 张</option>
+          <option value="4" selected>4 张</option><option value="5">5 张</option>
+          <option value="6">6 张</option><option value="7">7 张</option>
+          <option value="8">8 张</option><option value="9">9 张</option><option value="10">10 张</option>
+        </select>
+      </div>
+      <div class="setup-note">每局有 3 张目标蛛网，可能有多张落在同一个选项中。进阶版蜘蛛数按蛛网数除以 2 向下取整；4-6 张加 1 只，7-10 张加 2 只。每只蜘蛛都会巡行覆盖该选项的所有蛛网。</div>
+      <button class="primary" id="startButton" type="button">开始挑战 <span aria-hidden="true">→</span></button>
+    </section>
+
+    <section class="game" id="game" aria-label="蛛网叠影游戏">
+      <div class="stats" aria-label="游戏统计">
+        <div class="stat">⏱ <span>用时</span> <strong id="timer">00:00</strong></div>
+        <div class="stat">↩ <span>返回看目标</span> <strong id="returns">0</strong><span>次</span></div>
+        <div class="stat">✓ <span>已配对</span> <strong id="selectedCount">0 / 3</strong></div>
+        <div class="stat">◉ <span>难度</span> <strong id="levelLabel">20 选项 · 4 张蛛网</strong></div>
+      </div>
+
+      <div class="workspace">
+        <section class="panel" aria-labelledby="visualTitle">
+          <div class="panel-head">
+            <div><div class="panel-title" id="visualTitle">三张目标蛛网</div><div class="panel-subtitle" id="visualSubtitle">记住每张网各自的结构特征</div></div>
+            <span class="eyebrow" id="visualState">目标</span>
+          </div>
+          <div class="target-area">
+            <div class="targets-grid" id="targetsGrid">
+              <article class="target-card"><h3 class="target-card-title">目标蛛网 01</h3><div class="canvas-wrap"><canvas class="target-canvas" id="targetCanvas0" width="280" height="210" role="img" aria-label="目标蛛网 1"></canvas></div></article>
+              <article class="target-card"><h3 class="target-card-title">目标蛛网 02</h3><div class="canvas-wrap"><canvas class="target-canvas" id="targetCanvas1" width="280" height="210" role="img" aria-label="目标蛛网 2"></canvas></div></article>
+              <article class="target-card"><h3 class="target-card-title">目标蛛网 03</h3><div class="canvas-wrap"><canvas class="target-canvas" id="targetCanvas2" width="280" height="210" role="img" aria-label="目标蛛网 3"></canvas></div></article>
+            </div>
+            <div class="canvas-wrap visual-option" id="optionCanvasWrap" style="display:none">
+              <canvas id="optionCanvas" width="660" height="375" role="img" aria-label="当前打开的选项蛛网"></canvas>
+            </div>
+            <div class="target-hint"><span class="hint-dot"></span><span id="targetHint">先记住三张目标蛛网，再逐个查看并选择包含它们的选项。</span></div>
+            <div class="option-controls">
+              <span class="muted" id="optionMessage">点击下方选项，在此处查看蛛网。</span>
+              <button class="quiet-button" id="returnButton" type="button" style="display:none">返回看三张目标 ↩</button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="choice-heading">
+        <h2>查看选项中的蛛网</h2>
+        <p>点击编号查看；目标图会暂时让位给当前选项</p>
+      </div>
+      <div class="choices" id="choices" role="group" aria-label="蛛网选项"></div>
+      <section class="pairing-panel panel" aria-labelledby="pairingTitle">
+        <div class="pairing-title" id="pairingTitle">目标与选项配对</div>
+        <p class="pairing-note">为每张目标蛛网选择所在选项。同一个选项可以对应多个目标。</p>
+        <div class="pairing-grid" id="pairingGrid">
+          <div class="pair-row" data-target-index="0"><label for="pair0"><span>目标蛛网 01</span><small>对应选项</small></label><select class="pair-select" id="pair0" aria-label="为目标蛛网 1 配对选项"><option value="">请选择选项</option></select></div>
+          <div class="pair-row" data-target-index="1"><label for="pair1"><span>目标蛛网 02</span><small>对应选项</small></label><select class="pair-select" id="pair1" aria-label="为目标蛛网 2 配对选项"><option value="">请选择选项</option></select></div>
+          <div class="pair-row" data-target-index="2"><label for="pair2"><span>目标蛛网 03</span><small>对应选项</small></label><select class="pair-select" id="pair2" aria-label="为目标蛛网 3 配对选项"><option value="">请选择选项</option></select></div>
+        </div>
+      </section>
+      <div class="action-row">
+        <button class="primary" id="submitButton" type="button">提交答案</button>
+        <span class="action-note" id="actionNote">完成三组配对后提交；同一选项可以匹配多个目标。</span>
+      </div>
+      <div class="result" id="result" role="status" aria-live="polite"></div>
+      <div class="end-actions" id="endActions" style="display:none">
+        <button class="secondary" id="restartButton" type="button">再来一局</button>
+      </div>
+    </section>
+    <footer class="footer">静下心来，留意每一条丝线的交汇与弧度。</footer>
+  </main>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const $ = (id) => document.getElementById(id);
+      const state = {
+        targets: [],
+        options: [],
+        targetIndexByOption: [],
+        targetOptionIndices: [],
+        selectedOptionByTarget: ["", "", ""],
+        openIndex: -1,
+        returns: 0,
+        startedAt: 0,
+        timerId: null,
+        animationId: null,
+        advanced: false,
+        layers: 0,
+        finished: false
+      };
+
+      const colors = ["#d9e8d9", "#c5ddd3", "#e7d9bd", "#c8d8df", "#d9d4c8"];
+      const rand = (min, max) => min + Math.random() * (max - min);
+      const randInt = (min, max) => Math.floor(rand(min, max + 1));
+
+      function getSpiderCount(layers) {
+        const baseCount = Math.floor(layers / 2);
+        if (layers >= 7) return baseCount + 2;
+        if (layers >= 4) return baseCount + 1;
+        return baseCount;
+      }
+
+      function makeWeb() {
+        const spokes = randInt(10, 15);
+        const ringCount = randInt(7, 10);
+        const step = (Math.PI * 2) / spokes;
+        const angles = Array.from({ length: spokes }, (_, i) =>
+          i * step + rand(-step * 0.28, step * 0.28)
+        ).sort((a, b) => a - b);
+        const radiiBySpoke = Array.from({ length: spokes }, () => {
+          let previous = 0.06;
+          return Array.from({ length: ringCount }, (_, ringIndex) => {
+            const base = 0.11 + ((ringIndex + 1) / ringCount) * 0.82;
+            previous = Math.min(0.98, Math.max(previous + 0.035, base + rand(-0.08, 0.08)));
+            return previous;
+          });
+        });
+        const rings = Array.from({ length: ringCount }, (_, ringIndex) => ({
+          radii: radiiBySpoke.map((spokeRadii) => spokeRadii[ringIndex]),
+          offsetX: rand(-0.045, 0.045),
+          offsetY: rand(-0.045, 0.045),
+          curves: Array.from({ length: spokes }, () => rand(0.68, 1.3)),
+          bends: Array.from({ length: spokes }, () => rand(-0.12, 0.12))
+        }));
+        return {
+          spokes,
+          angles,
+          rings,
+          phase: rand(0, Math.PI * 2),
+          spokeLengths: Array.from({ length: spokes }, () => rand(0.94, 1.12)),
+          color: colors[randInt(0, colors.length - 1)]
+        };
+      }
+
+      function drawWeb(ctx, web, cx, cy, radius, rotation) {
+        const angles = web.angles.map((angle) => web.phase + rotation + angle);
+        ctx.save();
+        ctx.lineWidth = Math.max(0.7, radius * 0.014);
+        ctx.strokeStyle = web.color;
+        ctx.globalAlpha = 0.7;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        angles.forEach((angle, i) => {
+          ctx.moveTo(cx, cy);
+          const endRadius = radius * web.spokeLengths[i];
+          ctx.lineTo(cx + Math.cos(angle) * endRadius, cy + Math.sin(angle) * endRadius);
+        });
+        ctx.stroke();
+
+        web.rings.forEach((ring, ringIndex) => {
+          ctx.beginPath();
+          angles.forEach((angle, i) => {
+            const nextIndex = (i + 1) % angles.length;
+            const nextAngle = nextIndex === 0 ? angles[0] + Math.PI * 2 : angles[nextIndex];
+            const r = radius * ring.radii[i];
+            const nextR = radius * ring.radii[nextIndex];
+            const x1 = cx + Math.cos(angle) * r + radius * ring.offsetX;
+            const y1 = cy + Math.sin(angle) * r + radius * ring.offsetY;
+            const x2 = cx + Math.cos(nextAngle) * nextR + radius * ring.offsetX;
+            const y2 = cy + Math.sin(nextAngle) * nextR + radius * ring.offsetY;
+            if (i === 0) ctx.moveTo(x1, y1);
+            const midpointAngle = (angle + nextAngle) / 2;
+            const controlRadius = ((r + nextR) / 2) * ring.curves[i];
+            const bend = radius * ring.bends[i];
+            ctx.quadraticCurveTo(
+              cx + Math.cos(midpointAngle) * controlRadius - Math.sin(midpointAngle) * bend + radius * ring.offsetX,
+              cy + Math.sin(midpointAngle) * controlRadius + Math.cos(midpointAngle) * bend + radius * ring.offsetY,
+              x2,
+              y2
+            );
+          });
+          ctx.closePath();
+          ctx.globalAlpha = ringIndex === web.rings.length - 1 ? 0.76 : 0.58;
+          ctx.stroke();
+        });
+
+        ctx.globalAlpha = 0.7;
+        ctx.lineWidth = Math.max(0.6, radius * 0.01);
+        angles.forEach((angle, i) => {
+          if (i % 3 !== 1) return;
+          const endRadius = radius * web.spokeLengths[i];
+          const tipX = cx + Math.cos(angle) * endRadius;
+          const tipY = cy + Math.sin(angle) * endRadius;
+          const hook = radius * 0.055;
+          ctx.beginPath();
+          ctx.moveTo(tipX, tipY);
+          ctx.quadraticCurveTo(
+            tipX + Math.cos(angle + 0.55) * hook,
+            tipY + Math.sin(angle + 0.55) * hook,
+            tipX + Math.cos(angle + 0.9) * hook,
+            tipY + Math.sin(angle + 0.9) * hook
+          );
+          ctx.stroke();
+        });
+
+        ctx.globalAlpha = 0.76;
+        ctx.fillStyle = web.color;
+        web.rings.forEach((ring, ringIndex) => {
+          if (ringIndex % 2 !== 1) return;
+          angles.forEach((angle, i) => {
+            if ((i + ringIndex) % 3 !== 0) return;
+            const nodeRadius = radius * ring.radii[i];
+            const nodeX = cx + Math.cos(angle) * nodeRadius + radius * ring.offsetX;
+            const nodeY = cy + Math.sin(angle) * nodeRadius + radius * ring.offsetY;
+            ctx.beginPath();
+            ctx.arc(nodeX, nodeY, Math.max(0.8, radius * 0.014), 0, Math.PI * 2);
+            ctx.fill();
+          });
+        });
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(cx, cy, radius * 0.035, 0, Math.PI * 2);
+        ctx.arc(cx, cy, radius * 0.075, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawTarget() {
+        state.targets.forEach((web, index) => {
+          const canvas = $("targetCanvas" + index);
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          drawWeb(ctx, web, canvas.width / 2, canvas.height / 2, 82, 0);
+        });
+      }
+
+      function getRingPoint(web, cx, cy, radius, rotation, ringIndex, progress) {
+        const angles = web.angles.map((angle) => web.phase + rotation + angle);
+        const segmentPosition = progress * angles.length;
+        const segmentIndex = Math.floor(segmentPosition) % angles.length;
+        const segmentProgress = segmentPosition - Math.floor(segmentPosition);
+        const nextIndex = (segmentIndex + 1) % angles.length;
+        const angle = angles[segmentIndex];
+        const nextAngle = nextIndex === 0 ? angles[0] + Math.PI * 2 : angles[nextIndex];
+        const ring = web.rings[ringIndex];
+        const radius1 = radius * ring.radii[segmentIndex];
+        const radius2 = radius * ring.radii[nextIndex];
+        const start = {
+          x: cx + Math.cos(angle) * radius1 + radius * ring.offsetX,
+          y: cy + Math.sin(angle) * radius1 + radius * ring.offsetY
+        };
+        const end = {
+          x: cx + Math.cos(nextAngle) * radius2 + radius * ring.offsetX,
+          y: cy + Math.sin(nextAngle) * radius2 + radius * ring.offsetY
+        };
+        const midpointAngle = (angle + nextAngle) / 2;
+        const controlRadius = ((radius1 + radius2) / 2) * ring.curves[segmentIndex];
+        const bend = radius * ring.bends[segmentIndex];
+        const control = {
+          x: cx + Math.cos(midpointAngle) * controlRadius - Math.sin(midpointAngle) * bend + radius * ring.offsetX,
+          y: cy + Math.sin(midpointAngle) * controlRadius + Math.cos(midpointAngle) * bend + radius * ring.offsetY
+        };
+        const inverseProgress = 1 - segmentProgress;
+        return {
+          x: inverseProgress ** 2 * start.x + 2 * inverseProgress * segmentProgress * control.x + segmentProgress ** 2 * end.x,
+          y: inverseProgress ** 2 * start.y + 2 * inverseProgress * segmentProgress * control.y + segmentProgress ** 2 * end.y
+        };
+      }
+
+      function drawSpider(ctx, x, y, size) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.strokeStyle = "#f0c77b";
+        ctx.fillStyle = "#111a24";
+        ctx.lineWidth = Math.max(1.2, size * 0.12);
+        ctx.lineCap = "round";
+        ctx.shadowColor = "rgba(240, 199, 123, .7)";
+        ctx.shadowBlur = size * 0.9;
+        for (let side = -1; side <= 1; side += 2) {
+          for (let leg = 0; leg < 4; leg++) {
+            const startY = (leg - 1.5) * size * 0.15;
+            const bendX = side * size * (0.52 + (leg % 2) * 0.08);
+            const bendY = startY + (leg - 1.5) * size * 0.32;
+            const footX = side * size * 0.95;
+            const footY = startY + (leg - 1.5) * size * 0.66;
+            ctx.beginPath();
+            ctx.moveTo(side * size * 0.18, startY);
+            ctx.lineTo(bendX, bendY);
+            ctx.lineTo(footX, footY);
+            ctx.stroke();
+          }
+        }
+        ctx.beginPath();
+        ctx.ellipse(0, 0, size * 0.28, size * 0.35, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(0, -size * 0.31, size * 0.18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawOption(index, timestamp) {
+        const canvas = $("optionCanvas");
+        const ctx = canvas.getContext("2d");
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        state.options[index].forEach((item) => {
+          drawWeb(ctx, item.web, item.x, item.y, item.radius, item.rotation);
+        });
+        state.options[index].forEach((item) => {
+          if (!item.spider) return;
+          const route = item.spider.route;
+          const routeProgress = (item.spider.phase + timestamp * item.spider.speed) % 1 * route.length;
+          const routeIndex = Math.floor(routeProgress);
+          const routePart = routeProgress - routeIndex;
+          const currentStop = route[routeIndex];
+          const nextStop = route[(routeIndex + 1) % route.length];
+          const currentItem = state.options[index][currentStop.webIndex];
+          const nextItem = state.options[index][nextStop.webIndex];
+          let point;
+          if (routePart < 0.8) {
+            point = getRingPoint(
+              currentItem.web, currentItem.x, currentItem.y, currentItem.radius,
+              currentItem.rotation, currentStop.ringIndex, routePart / 0.8
+            );
+          } else {
+            const currentStart = getRingPoint(
+              currentItem.web, currentItem.x, currentItem.y, currentItem.radius,
+              currentItem.rotation, currentStop.ringIndex, 0
+            );
+            const nextStart = getRingPoint(
+              nextItem.web, nextItem.x, nextItem.y, nextItem.radius,
+              nextItem.rotation, nextStop.ringIndex, 0
+            );
+            const transition = (routePart - 0.8) / 0.2;
+            point = {
+              x: currentStart.x + (nextStart.x - currentStart.x) * transition,
+              y: currentStart.y + (nextStart.y - currentStart.y) * transition
+            };
+          }
+          drawSpider(ctx, point.x, point.y, Math.max(5, currentItem.radius * 0.095));
+        });
+      }
+
+      function startOptionAnimation() {
+        window.cancelAnimationFrame(state.animationId);
+        if (!state.advanced || state.openIndex === -1) return;
+        const animate = (timestamp) => {
+          if (state.openIndex === -1) return;
+          drawOption(state.openIndex, timestamp);
+          state.animationId = window.requestAnimationFrame(animate);
+        };
+        state.animationId = window.requestAnimationFrame(animate);
+      }
+
+      function circleIntersectionArea(first, second) {
+        const distance = Math.hypot(first.x - second.x, first.y - second.y);
+        const firstRadius = first.coverageRadius;
+        const secondRadius = second.coverageRadius;
+        if (distance >= firstRadius + secondRadius) return 0;
+        if (distance <= Math.abs(firstRadius - secondRadius)) {
+          return Math.PI * Math.min(firstRadius, secondRadius) ** 2;
+        }
+        const firstAngle = Math.acos(Math.max(-1, Math.min(1,
+          (distance ** 2 + firstRadius ** 2 - secondRadius ** 2) / (2 * distance * firstRadius)
+        )));
+        const secondAngle = Math.acos(Math.max(-1, Math.min(1,
+          (distance ** 2 + secondRadius ** 2 - firstRadius ** 2) / (2 * distance * secondRadius)
+        )));
+        const triangleArea = 0.5 * Math.sqrt(Math.max(0,
+          (-distance + firstRadius + secondRadius) *
+          (distance + firstRadius - secondRadius) *
+          (distance - firstRadius + secondRadius) *
+          (distance + firstRadius + secondRadius)
+        ));
+        return firstRadius ** 2 * firstAngle + secondRadius ** 2 * secondAngle - triangleArea;
+      }
+
+      function buildOptions(count, layers, advanced) {
+        state.targetIndexByOption = Array.from({ length: count }, () => []);
+        state.targetOptionIndices = state.targets.map((_, targetIndex) => {
+          const availableOptions = state.targetIndexByOption
+            .map((targetIndexes, optionIndex) => ({ targetIndexes, optionIndex }))
+            .filter((entry) => entry.targetIndexes.length < layers)
+            .map((entry) => entry.optionIndex);
+          const optionIndex = availableOptions[randInt(0, availableOptions.length - 1)];
+          state.targetIndexByOption[optionIndex].push(targetIndex);
+          return optionIndex;
+        });
+        state.options = Array.from({ length: count }, (_, optionIndex) => {
+          const columns = layers <= 4 ? 2 : (layers <= 9 ? 3 : 4);
+          const rows = Math.ceil(layers / columns);
+          const cellWidth = 660 / columns;
+          const cellHeight = 375 / rows;
+          const radiusFactor = layers <= 2 ? 0.46 : (layers <= 7 ? 0.42 : 0.48);
+          const baseRadius = Math.min(cellWidth, cellHeight) * radiusFactor;
+          const targetIndexes = state.targetIndexByOption[optionIndex].slice();
+          for (let i = targetIndexes.length - 1; i > 0; i--) {
+            const j = randInt(0, i);
+            [targetIndexes[i], targetIndexes[j]] = [targetIndexes[j], targetIndexes[i]];
+          }
+          const targetAtLayer = Array(layers).fill(-1);
+          const availableLayers = Array.from({ length: layers }, (_, index) => index);
+          for (let i = availableLayers.length - 1; i > 0; i--) {
+            const j = randInt(0, i);
+            [availableLayers[i], availableLayers[j]] = [availableLayers[j], availableLayers[i]];
+          }
+          targetIndexes.forEach((targetIndex, index) => {
+            targetAtLayer[availableLayers[index]] = targetIndex;
+          });
+          const plans = Array.from({ length: layers }, (_, index) => {
+            const targetIndex = targetAtLayer[index];
+            const radius = baseRadius * rand(layers <= 2 ? 0.94 : 0.9, layers <= 2 ? 1.02 : 1.08);
+            return {
+              web: targetIndex === -1 ? makeWeb() : state.targets[targetIndex],
+              radius,
+              outerRadius: radius * 1.2,
+              coverageRadius: radius * 1.2,
+              rotation: targetIndex === -1 ? rand(0, Math.PI * 2) : rand(0.25, Math.PI * 1.85)
+            };
+          });
+          for (let i = plans.length - 1; i > 0; i--) {
+            const j = randInt(0, i);
+            [plans[i], plans[j]] = [plans[j], plans[i]];
+          }
+          // Pairwise sums conservatively bound covered area; keep margin below the 60% limit.
+          const maxCoveredAreaRatio = 0.58;
+          const possiblePairs = (layers * (layers - 1)) / 2;
+          const minimumOverlappingPairs = Math.min(possiblePairs, Math.max(1, Math.ceil(layers * 0.8)));
+          let items = [];
+          let bestItems = [];
+          let bestOverlapCount = -1;
+
+          for (const radiusScale of [1, 0.9, 0.8]) {
+            const scaledPlans = plans.map((plan) => ({
+              ...plan,
+              radius: plan.radius * radiusScale,
+              outerRadius: plan.outerRadius * radiusScale,
+              coverageRadius: plan.coverageRadius * radiusScale
+            }));
+            for (let layoutAttempt = 0; layoutAttempt < 80; layoutAttempt++) {
+              const placed = [];
+              let overlappingPairs = 0;
+              let complete = true;
+
+              for (const plan of scaledPlans) {
+                const { outerRadius, coverageRadius } = plan;
+                let item = null;
+
+                for (let attempt = 0; attempt < 120; attempt++) {
+                  let x = rand(outerRadius, 660 - outerRadius);
+                  let y = rand(outerRadius, 375 - outerRadius);
+                  if (placed.length > 0 && Math.random() < 0.72) {
+                    const reference = placed[randInt(0, placed.length - 1)];
+                    const angle = rand(0, Math.PI * 2);
+                    const distance = rand(0.65, 1) * (coverageRadius + reference.coverageRadius);
+                    x = reference.x + Math.cos(angle) * distance;
+                    y = reference.y + Math.sin(angle) * distance;
+                  }
+                  if (x < outerRadius || x > 660 - outerRadius ||
+                      y < outerRadius || y > 375 - outerRadius) continue;
+
+                  const candidate = { ...plan, x, y, coveredArea: 0 };
+                  const candidateArea = Math.PI * coverageRadius ** 2;
+                  const overlaps = [];
+                  let coveredArea = 0;
+                  let intersectsExisting = false;
+                  let valid = true;
+
+                  for (const previous of placed) {
+                    const overlap = circleIntersectionArea(candidate, previous);
+                    if (overlap <= 0) continue;
+                    intersectsExisting = true;
+                    coveredArea += overlap;
+                    if (coveredArea > candidateArea * maxCoveredAreaRatio ||
+                        previous.coveredArea + overlap >
+                          Math.PI * previous.coverageRadius ** 2 * maxCoveredAreaRatio) {
+                      valid = false;
+                      break;
+                    }
+                    overlaps.push({ previous, area: overlap });
+                  }
+
+                  if (!valid || (placed.length > 0 && !intersectsExisting)) continue;
+                  candidate.coveredArea = coveredArea;
+                  overlappingPairs += overlaps.length;
+                  overlaps.forEach(({ previous, area }) => {
+                    previous.coveredArea += area;
+                  });
+                  item = candidate;
+                  break;
+                }
+
+                if (!item) {
+                  complete = false;
+                  break;
+                }
+                placed.push(item);
+              }
+
+              if (complete) {
+                if (overlappingPairs > bestOverlapCount) {
+                  bestItems = placed;
+                  bestOverlapCount = overlappingPairs;
+                }
+                if (overlappingPairs >= minimumOverlappingPairs) {
+                  items = placed;
+                  break;
+                }
+              }
+            }
+            if (items.length === layers) break;
+          }
+
+          if (items.length !== layers && bestItems.length === layers) {
+            items = bestItems;
+          }
+          if (items.length !== layers) {
+            throw new Error("无法生成满足蛛网遮挡限制的选项布局。");
+          }
+
+          const optionItems = items.map(({ web, x, y, radius, rotation }) => ({
+            web,
+            x,
+            y,
+            radius,
+            rotation
+          }));
+          if (advanced) {
+            const spiderCount = getSpiderCount(layers);
+            const anchorIndexes = [];
+            const remainingIndexes = optionItems.map((_, index) => index);
+            anchorIndexes.push(remainingIndexes.splice(randInt(0, remainingIndexes.length - 1), 1)[0]);
+            while (anchorIndexes.length < spiderCount) {
+              let bestIndex = remainingIndexes[0];
+              let bestDistance = -1;
+              remainingIndexes.forEach((candidateIndex) => {
+                const candidate = optionItems[candidateIndex];
+                const nearestDistance = Math.min(...anchorIndexes.map((spiderIndex) => {
+                  const spiderItem = optionItems[spiderIndex];
+                  return Math.hypot(candidate.x - spiderItem.x, candidate.y - spiderItem.y);
+                }));
+                if (nearestDistance > bestDistance) {
+                  bestDistance = nearestDistance;
+                  bestIndex = candidateIndex;
+                }
+              });
+              anchorIndexes.push(bestIndex);
+              remainingIndexes.splice(remainingIndexes.indexOf(bestIndex), 1);
+            }
+
+            const routes = anchorIndexes.map((webIndex) => [webIndex]);
+            remainingIndexes.forEach((webIndex) => {
+              let nearestSpider = 0;
+              let nearestDistance = Infinity;
+              anchorIndexes.forEach((spiderIndex, spiderIndexInRoutes) => {
+                const spiderItem = optionItems[spiderIndex];
+                const webItem = optionItems[webIndex];
+                const distance = Math.hypot(webItem.x - spiderItem.x, webItem.y - spiderItem.y);
+                if (distance < nearestDistance) {
+                  nearestDistance = distance;
+                  nearestSpider = spiderIndexInRoutes;
+                }
+              });
+              routes[nearestSpider].push(webIndex);
+            });
+
+            routes.forEach((webIndexes, spiderIndex) => {
+              const route = [webIndexes[0]];
+              const unvisited = webIndexes.slice(1);
+              while (unvisited.length) {
+                const lastItem = optionItems[route[route.length - 1]];
+                let nearestIndex = 0;
+                let nearestDistance = Infinity;
+                unvisited.forEach((webIndex, index) => {
+                  const webItem = optionItems[webIndex];
+                  const distance = Math.hypot(webItem.x - lastItem.x, webItem.y - lastItem.y);
+                  if (distance < nearestDistance) {
+                    nearestDistance = distance;
+                    nearestIndex = index;
+                  }
+                });
+                route.push(unvisited.splice(nearestIndex, 1)[0]);
+              }
+              const item = optionItems[anchorIndexes[spiderIndex]];
+              item.spider = {
+                route: route.map((webIndex) => ({
+                  webIndex,
+                  ringIndex: randInt(1, optionItems[webIndex].web.rings.length - 2)
+                })),
+                phase: rand(0, 1),
+                speed: rand(0.00008, 0.00012)
+              };
+            });
+          }
+          return optionItems;
+        });
+      }
+
+      function formatTime(totalSeconds) {
+        const minutes = Math.floor(totalSeconds / 60).toString().padStart(2, "0");
+        const seconds = (totalSeconds % 60).toString().padStart(2, "0");
+        return minutes + ":" + seconds;
+      }
+
+      function updateTimer() {
+        if (!state.startedAt || state.finished) return;
+        $("timer").textContent = formatTime(Math.floor((Date.now() - state.startedAt) / 1000));
+      }
+
+      function setTargetVisible(visible) {
+        $("targetsGrid").style.display = visible ? "grid" : "none";
+        $("optionCanvasWrap").style.display = visible ? "none" : "grid";
+        $("optionCanvas").style.display = visible ? "none" : "block";
+        $("visualTitle").textContent = visible ? "三张目标蛛网" : "选项 " + (state.openIndex + 1);
+        $("visualSubtitle").textContent = visible ? "记住每张网各自的结构特征" : "观察叠影中是否包含目标蛛网";
+        $("targetHint").textContent = visible
+          ? "先记住三张目标蛛网，再逐个查看选项并将目标编号配对。"
+          : "目标图已暂时隐藏。观察当前选项后，可返回再次查看目标。";
+        $("visualState").textContent = visible ? "目标" : "查看中";
+      }
+
+      function renderChoices() {
+        const choices = $("choices");
+        choices.innerHTML = "";
+        state.options.forEach((_, index) => {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "choice";
+          button.dataset.index = String(index);
+          button.setAttribute("aria-label", "查看选项 " + (index + 1));
+          button.innerHTML = '<span class="choice-number">' + String(index + 1).padStart(2, "0") + '</span><span class="choice-caption">点击查看</span>';
+          button.addEventListener("click", () => openOption(index));
+          choices.appendChild(button);
+        });
+        syncPairingControls();
+        updatePairingCount();
+        refreshChoiceStyles();
+      }
+
+      function refreshChoiceStyles() {
+        document.querySelectorAll(".choice").forEach((button) => {
+          const index = Number(button.dataset.index);
+          const pairedTargets = state.selectedOptionByTarget
+            .map((optionIndex, targetIndex) => Number(optionIndex) === index && optionIndex !== "" ? targetIndex + 1 : 0)
+            .filter(Boolean);
+          const correctTargets = state.targetIndexByOption[index] || [];
+          const correct = correctTargets.length > 0;
+          button.classList.toggle("open", index === state.openIndex);
+          button.classList.toggle("paired", pairedTargets.length > 0);
+          button.classList.toggle("correct", state.finished && correct);
+          if (state.finished) {
+            button.querySelector(".choice-caption").textContent = correct
+              ? "目标 " + correctTargets.map((targetIndex) => targetIndex + 1).join("、")
+              : "不含目标";
+          } else {
+            button.querySelector(".choice-caption").textContent = index === state.openIndex
+              ? "正在查看"
+              : (pairedTargets.length ? "已配对目标 " + pairedTargets.join("、") : "点击查看");
+          }
+          button.disabled = false;
+        });
+        refreshPairingStyles();
+      }
+
+      function syncPairingControls() {
+        document.querySelectorAll(".pair-select").forEach((select, targetIndex) => {
+          select.innerHTML = '<option value="">请选择选项</option>';
+          state.options.forEach((_, optionIndex) => {
+            const option = document.createElement("option");
+            option.value = String(optionIndex);
+            option.textContent = "选项 " + (optionIndex + 1);
+            select.appendChild(option);
+          });
+          select.value = state.selectedOptionByTarget[targetIndex];
+          select.disabled = state.finished;
+        });
+      }
+
+      function updatePairingCount() {
+        const pairedCount = state.selectedOptionByTarget.filter((optionIndex) => optionIndex !== "").length;
+        $("selectedCount").textContent = pairedCount + " / 3";
+      }
+
+      function refreshPairingStyles() {
+        document.querySelectorAll(".pair-row").forEach((row) => {
+          const targetIndex = Number(row.dataset.targetIndex);
+          const optionIndex = state.selectedOptionByTarget[targetIndex];
+          const correct = optionIndex !== "" && Number(optionIndex) === state.targetOptionIndices[targetIndex];
+          row.classList.toggle("correct", state.finished && correct);
+          row.classList.toggle("incorrect", state.finished && !correct);
+        });
+      }
+
+      function openOption(index) {
+        window.cancelAnimationFrame(state.animationId);
+        state.openIndex = index;
+        const spiderCount = state.advanced ? getSpiderCount(state.layers) : 0;
+        $("optionMessage").textContent = state.advanced
+          ? "当前显示选项 " + (index + 1) + "；" + spiderCount + " 只蜘蛛正在不同蛛网上爬行。"
+          : "当前只显示选项 " + (index + 1) + "。";
+        $("returnButton").style.display = "inline-block";
+        setTargetVisible(false);
+        drawOption(index, performance.now());
+        startOptionAnimation();
+        refreshChoiceStyles();
+      }
+
+      function returnToTarget() {
+        if (state.openIndex === -1) return;
+        window.cancelAnimationFrame(state.animationId);
+        state.openIndex = -1;
+        state.returns += 1;
+        $("returns").textContent = String(state.returns);
+        $("optionMessage").textContent = state.finished
+          ? "已返回目标。你仍可查看选项；本局答案已提交。"
+          : "已返回目标。你可以继续查看其他选项。";
+        $("returnButton").style.display = "none";
+        setTargetVisible(true);
+        refreshChoiceStyles();
+      }
+
+      function submitAnswer() {
+        if (state.finished) return;
+        const pairedCount = state.selectedOptionByTarget.filter((optionIndex) => optionIndex !== "").length;
+        if (pairedCount !== state.targets.length) {
+          $("actionNote").textContent = "请先完成全部 3 组目标与选项的配对（当前已完成 " + pairedCount + " 组）。";
+          $("actionNote").style.color = "var(--gold)";
+          return;
+        }
+        updateTimer();
+        state.finished = true;
+        window.clearInterval(state.timerId);
+        const foundCount = state.targetOptionIndices.reduce((count, optionIndex, targetIndex) =>
+          count + (Number(state.selectedOptionByTarget[targetIndex]) === optionIndex ? 1 : 0), 0);
+        const answerPairs = state.targetOptionIndices.map((optionIndex, targetIndex) =>
+          "目标蛛网 " + (targetIndex + 1) + " → 选项 " + (optionIndex + 1)
+        ).join("；");
+        const allCorrect = foundCount === state.targets.length;
+        const result = $("result");
+        result.className = "result show " + (allCorrect ? "success" : "failure");
+        result.innerHTML = (allCorrect
+          ? '<strong>观察得很仔细，三张都找到了！</strong>'
+          : '<strong>你找对了 ' + foundCount + ' 张蛛网（共 3 张）。</strong>') +
+          '<br>正确配对：' + answerPairs + '。再留意蛛网的辐条、网圈间距与不规则弧度。';
+        $("actionNote").textContent = "本局用时 " + $("timer").textContent + "，返回看目标 " + state.returns + " 次。";
+        $("actionNote").style.color = "var(--muted)";
+        $("submitButton").disabled = true;
+        syncPairingControls();
+        $("endActions").style.display = "block";
+        refreshChoiceStyles();
+      }
+
+      function startGame() {
+        window.clearInterval(state.timerId);
+        window.cancelAnimationFrame(state.animationId);
+        state.targets = Array.from({ length: 3 }, () => makeWeb());
+        state.selectedOptionByTarget = ["", "", ""];
+        state.targetIndexByOption = [];
+        state.targetOptionIndices = [];
+        state.openIndex = -1;
+        state.returns = 0;
+        state.finished = false;
+        state.startedAt = Date.now();
+        $("timer").textContent = "00:00";
+        $("returns").textContent = "0";
+        const count = Number($("difficulty").value);
+        const layers = Number($("layers").value);
+        state.layers = layers;
+        state.advanced = document.querySelector('input[name="gameMode"]:checked').value === "advanced";
+        $("levelLabel").textContent = count + " 选项 · " + layers + " 张蛛网" +
+          (state.advanced ? " · 进阶版" : " · 基础版");
+        buildOptions(count, layers, state.advanced);
+        drawTarget();
+        renderChoices();
+        $("optionCanvasWrap").style.display = "none";
+        $("optionCanvas").style.display = "none";
+        $("optionMessage").textContent = "点击下方选项，在此处查看蛛网。";
+        $("returnButton").style.display = "none";
+        $("returnButton").disabled = false;
+        $("submitButton").disabled = false;
+        $("result").className = "result";
+        $("result").textContent = "";
+        $("endActions").style.display = "none";
+        $("actionNote").textContent = "完成三组配对后提交；同一选项可以匹配多个目标。";
+        $("actionNote").style.color = "var(--muted)";
+        setTargetVisible(true);
+        $("game").classList.add("active");
+        updateTimer();
+        state.timerId = window.setInterval(updateTimer, 250);
+        $("game").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      $("startButton").addEventListener("click", startGame);
+      $("restartButton").addEventListener("click", startGame);
+      $("returnButton").addEventListener("click", returnToTarget);
+      $("submitButton").addEventListener("click", submitAnswer);
+      document.querySelectorAll(".pair-select").forEach((select, targetIndex) => {
+        select.addEventListener("change", () => {
+          state.selectedOptionByTarget[targetIndex] = select.value;
+          updatePairingCount();
+          refreshChoiceStyles();
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
