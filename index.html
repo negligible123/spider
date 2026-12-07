@@ -324,6 +324,17 @@
         return baseCount;
       }
 
+      function makeOptionWeb(targetIndex, advanced) {
+        if (targetIndex === -1) return makeWeb();
+        const target = state.targets[targetIndex];
+        if (!advanced || Math.random() < 0.5) return target;
+        const alternateColors = colors.filter((color) => color !== target.color);
+        return {
+          ...target,
+          color: alternateColors[randInt(0, alternateColors.length - 1)]
+        };
+      }
+
       function makeWeb() {
         const spokes = randInt(10, 15);
         const ringCount = randInt(7, 10);
@@ -627,7 +638,7 @@
             const targetIndex = targetAtLayer[index];
             const radius = baseRadius * rand(layers <= 2 ? 0.94 : 0.9, layers <= 2 ? 1.02 : 1.08);
             return {
-              web: targetIndex === -1 ? makeWeb() : state.targets[targetIndex],
+              web: makeOptionWeb(targetIndex, advanced),
               radius,
               outerRadius: radius * 1.2,
               coverageRadius: radius * 1.2,
